@@ -24,3 +24,8 @@ jobs:
         run: |
           v=$(python -c "import sys;print('cp%d%d' % sys.version_info[:2])")
           gh release download -R aon-co-jp/RFastAPI --pattern "rfastapi-*-$v-$v-manylinux_2_28_x86_64.whl" --dir /tmp/mf || true
+          ls /tmp/mf/*.whl >/dev/null 2>&1 && python -m pip install /tmp/mf/*.whl || echo "no RFastAPI wheel for $v: testing plain FastAPI"
+      - run: python -m pytest -q
+  upstream-issue:
+    if: failure() && github.event_name == 'schedule'
+    needs: [test]
