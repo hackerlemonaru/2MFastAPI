@@ -18,3 +18,11 @@ concurrency:
   group: docs-latest
   cancel-in-progress: false
 jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - name: Collect top-level markdown
+        run: |
