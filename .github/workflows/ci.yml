@@ -29,3 +29,11 @@ jobs:
   upstream-issue:
     if: failure() && github.event_name == 'schedule'
     needs: [test]
+    runs-on: ubuntu-latest
+    steps:
+      - env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          t="upstream: 最新版での定期試験が失敗 ($(date -u +%F))"
+          gh issue list -R "$GITHUB_REPOSITORY" --state open --search "$t in:title" --json number -q '.[0].number' | grep -q . || gh issue create -R "$GITHUB_REPOSITORY" --title "$t" --body "最新の 2FastAPI / RFastAPI / 上流(Python・Flask・Django・FastAPI・Starlette)で定期試験が失敗しました。実行: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+  nightly-release:
+    # 毎晩、2FastAPI か RFastAPI に新しい版が出ていて試験が通れば、パッチ版を上げてリリースする(versions.json に記録)
