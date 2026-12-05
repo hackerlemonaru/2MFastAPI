@@ -64,3 +64,18 @@ jobs:
           rows = []
           for f in sorted(glob.glob(os.path.join(d, "*.md"))):
               name = os.path.basename(f)
+              if name.startswith("0-LATEST") or name == "INSTALLERS.md": continue
+              cur = ""; ja = ""; best = {}
+              for line in open(f, encoding="utf-8", errors="replace"):
+                  line = line.translate(DIG)
+                  m = dated.match(line)
+                  if m:
+                      cur = m.group(1); ja = max(ja, cur); continue
+                  h = head.match(line)
+                  if h and cur:
+                      t = h.group(1)
+                      for code, _, keys in LANGS:
+                          if any(k in t for k in keys): best[code] = max(best.get(code, ""), cur)
+              m = re.match(r".*?-(\w+)\.md$", name)
+              if m and m.group(1) in SUFFIX:
+                  best.setdefault(SUFFIX[m.group(1)], "(file)")
