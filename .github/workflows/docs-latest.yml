@@ -53,3 +53,14 @@ jobs:
            ("en","English",["English"]),("zh-Hans","简体中文",["简体中文","Simplified"]),
            ("zh-Hant","繁體中文",["繁體中文","Traditional"]),("ko","한국어",["한국어"]),
            ("de","Deutsch",["Deutsch","German"]),("fr","Français",["Français","French"]),
+           ("es","Español",["Español","Spanish"]),("pt","Português",["Português","Portuguese"]),
+           ("ru","Русский",["Русский","Russian"]),("ar","العربية",["العربية","Arabic"]),
+           ("fa","فارسی",["فارسی","Persian"])]
+          SUFFIX = {"German":"de","French":"fr","Spanish":"es","Portuguese":"pt","Russian":"ru","Arabic":"ar",
+           "Persian":"fa","Korean":"ko","Chinese":"zh-Hans","English":"en","Japanese":"ja"}
+          DIG = str.maketrans("۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩", "01234567890123456789")
+          dated = re.compile(r"^##\s+(\d{4}-\d{2}-\d{2})")
+          head = re.compile(r"^#{3,4}\s+(.*)")
+          rows = []
+          for f in sorted(glob.glob(os.path.join(d, "*.md"))):
+              name = os.path.basename(f)
