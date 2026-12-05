@@ -48,3 +48,8 @@ jobs:
           Scans *.md in the given dir and builds 0-LATEST-TRANSLATIONS.md listing, per document and
           language, the newest translated section found (even if older than the newest ja/en edit)."""
           import re, sys, os, glob
+          d = sys.argv[1]
+          LANGS = [  # (code, 表示名, 見出しに含まれる語)
+           ("en","English",["English"]),("zh-Hans","简体中文",["简体中文","Simplified"]),
+           ("zh-Hant","繁體中文",["繁體中文","Traditional"]),("ko","한국어",["한국어"]),
+           ("de","Deutsch",["Deutsch","German"]),("fr","Français",["Français","French"]),
