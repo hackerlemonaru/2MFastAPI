@@ -26,3 +26,16 @@ jobs:
           fetch-depth: 1
       - name: Collect top-level markdown
         run: |
+          mkdir -p "$RUNNER_TEMP/docs"
+          shopt -s nullglob nocaseglob
+          n=0
+          for f in *.md; do cp "$f" "$RUNNER_TEMP/docs/"; n=$((n+1)); done
+          echo "found $n markdown file(s)"
+          [ "$n" -gt 0 ] || echo "::warning::no top-level .md found"
+          for f in "$RUNNER_TEMP"/docs/*.md; do
+            [ -s "$f" ] || echo "::warning::$(basename "$f") is empty"
+            iconv -f UTF-8 -t UTF-8 "$f" >/dev/null 2>&1 || echo "::warning::$(basename "$f") is not valid UTF-8"
+          done
+          printf 'source: %s\ncommit: %s\nupdated: %s\n' "$GITHUB_REPOSITORY" "$GITHUB_SHA" "$(date -u +%FT%TZ)" > "$RUNNER_TEMP/docs/.docs-source.txt"
+      - name: Index newest translations (top of docs)
+        run: |
