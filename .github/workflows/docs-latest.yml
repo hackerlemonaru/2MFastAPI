@@ -106,3 +106,11 @@ jobs:
           # 最新リリース(下書き・先行版を除く)の添付を、OSごとに INSTALLERS.md へ並べる。ソースの版とは別。
           # Lists the newest stable release's assets per OS in INSTALLERS.md, apart from source versions.
           out="$RUNNER_TEMP/docs/INSTALLERS.md"
+          rel=$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" 2>/dev/null || true)
+          {
+            echo "# Latest installers / 最新のインストーラー"
+            echo
+            if [ -z "$rel" ] || [ "$(echo "$rel" | jq -r '.tag_name // empty')" = "" ]; then
+              echo "No release yet. / まだリリースはありません。"
+            else
+              echo "Version / 版: \`$(echo "$rel" | jq -r .tag_name)\` ($(echo "$rel" | jq -r '.published_at[:10]')) - $(echo "$rel" | jq -r .html_url)"
