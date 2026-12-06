@@ -114,3 +114,9 @@ jobs:
               echo "No release yet. / まだリリースはありません。"
             else
               echo "Version / 版: \`$(echo "$rel" | jq -r .tag_name)\` ($(echo "$rel" | jq -r '.published_at[:10]')) - $(echo "$rel" | jq -r .html_url)"
+              echo
+              for os in "Windows|exe msi" "macOS|dmg pkg" "Linux|deb rpm AppImage appimage tar.gz tgz" "Android|apk aab" "iOS|ipa" "Other / その他|zip"; do
+                name="${os%%|*}"; exts="${os#*|}"
+                rows=""
+                for e in $exts; do
+                  rows="$rows$(echo "$rel" | jq -r --arg e ".$e" '.assets[] | select(.name|ascii_downcase|endswith($e)) | "| [\(.name)](\(.browser_download_url)) | \(.size/1048576*10|floor/10) MB | \((.digest // "-")|sub("^sha256:";"")) |"')"$'\n'
