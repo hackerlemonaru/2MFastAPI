@@ -84,3 +84,14 @@ jobs:
            "日本語・英語が常に最新の版です。ほかの言語は毎回は翻訳せず、翻訳済みの範囲の最新版を下に示します(最新の編集より古いことがあります。AI翻訳・ネイティブ確認前)。",
            "Japanese and English are always the newest. Other languages are not translated every time; this lists the newest translated section found (it may lag behind the latest edit; AI-translated, not yet native-checked).", ""]
           for name, ja, best in rows:
+              out += [f"## {name}", "", f"- 日本語 / ja: {ja or '-'} (latest)"]
+              for code, label, _ in LANGS:
+                  v = best.get(code)
+                  out.append(f"- {label} / {code}: {v if v else 'not yet / まだ'}" + ("" if not v or v==ja else f" (older than {ja})" if ja and v!="(file)" else ""))
+              out.append("")
+          open(os.path.join(d, "0-LATEST-TRANSLATIONS.md"), "w", encoding="utf-8").write("\n".join(out))
+          print("\n".join(out))
+
+          PYEOF
+          python3 "$RUNNER_TEMP/translations-latest.py" "$RUNNER_TEMP/docs" > "$RUNNER_TEMP/tl.md"
+          cat "$RUNNER_TEMP/tl.md" >> "$GITHUB_STEP_SUMMARY"
