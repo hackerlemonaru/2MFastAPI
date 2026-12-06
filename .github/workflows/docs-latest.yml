@@ -120,3 +120,14 @@ jobs:
                 rows=""
                 for e in $exts; do
                   rows="$rows$(echo "$rel" | jq -r --arg e ".$e" '.assets[] | select(.name|ascii_downcase|endswith($e)) | "| [\(.name)](\(.browser_download_url)) | \(.size/1048576*10|floor/10) MB | \((.digest // "-")|sub("^sha256:";"")) |"')"$'\n'
+                done
+                rows=$(printf '%s' "$rows" | sed '/^$/d' | sort -u)
+                if [ -n "$rows" ]; then
+                  echo "## $name"; echo
+                  echo "| File | Size | SHA-256 |"; echo "|---|---|---|"
+                  echo "$rows"; echo
+                fi
+              done
+              echo "_Unsigned builds may show an OS warning. / 署名のないものは、OSが警告を出すことがあります。_"
+            fi
+          } > "$out"
