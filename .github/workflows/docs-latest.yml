@@ -95,3 +95,14 @@ jobs:
           PYEOF
           python3 "$RUNNER_TEMP/translations-latest.py" "$RUNNER_TEMP/docs" > "$RUNNER_TEMP/tl.md"
           cat "$RUNNER_TEMP/tl.md" >> "$GITHUB_STEP_SUMMARY"
+          if [ -f "$RUNNER_TEMP/docs/README.md" ]; then
+            { echo '> Latest translations / 翻訳の最新版: [0-LATEST-TRANSLATIONS.md](0-LATEST-TRANSLATIONS.md)'; echo; cat "$RUNNER_TEMP/docs/README.md"; } > "$RUNNER_TEMP/r.md"
+            mv "$RUNNER_TEMP/r.md" "$RUNNER_TEMP/docs/README.md"
+          fi
+      - name: List latest installers for every OS
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # 最新リリース(下書き・先行版を除く)の添付を、OSごとに INSTALLERS.md へ並べる。ソースの版とは別。
+          # Lists the newest stable release's assets per OS in INSTALLERS.md, apart from source versions.
+          out="$RUNNER_TEMP/docs/INSTALLERS.md"
