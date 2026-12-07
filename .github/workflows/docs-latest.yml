@@ -141,3 +141,9 @@ jobs:
             git checkout -B docs FETCH_HEAD
           else
             git checkout --orphan docs
+          fi
+          git rm -rfq . 2>/dev/null || true
+          find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+          cp -a "$RUNNER_TEMP"/docs/. .
+          git add -A
+          # 日時だけの差では新しいコミットを作らない / skip commits that differ only by the timestamp
