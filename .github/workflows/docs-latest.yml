@@ -131,3 +131,13 @@ jobs:
               echo "_Unsigned builds may show an OS warning. / 署名のないものは、OSが警告を出すことがあります。_"
             fi
           } > "$out"
+          cat "$out" >> "$GITHUB_STEP_SUMMARY"
+      - name: Publish to docs branch
+        run: |
+          git config user.name "docs-latest[bot]"
+          git config user.email "docs-latest@users.noreply.github.com"
+          if git ls-remote --exit-code --heads origin docs >/dev/null 2>&1; then
+            git fetch --depth 1 origin docs
+            git checkout -B docs FETCH_HEAD
+          else
+            git checkout --orphan docs
