@@ -147,3 +147,8 @@ jobs:
           cp -a "$RUNNER_TEMP"/docs/. .
           git add -A
           # 日時だけの差では新しいコミットを作らない / skip commits that differ only by the timestamp
+          if git diff --cached --quiet -- . ':!.docs-source.txt'; then
+            echo "no content change"; exit 0
+          fi
+          git commit -qm "docs: sync top-level markdown from ${GITHUB_SHA::7}"
+          git push origin docs
