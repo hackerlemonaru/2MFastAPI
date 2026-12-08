@@ -13,3 +13,12 @@
 
 <!-- directive-20261125-mojo -->
 ## 2026-11-25 追記: RFastAPI は Mojo から使えること / Addendum: RFastAPI must be usable from Mojo
+**日本語**: RFastAPI は **Mojo から使用できる仕様**を保つ(Python 構文・Rust 実装・Mojo 対応、Windows では RMojo の `compat/wsl-bridge` 経由で WSL 上の Mojo を使う)。2RFastAPI の変換結果も Mojo から使えること。現状: `mojo/` は参照実装で、段階B・Cのサーバーは実験的。Mojo からの呼び出しの実機確認は、確認済みの範囲だけを「確認済み」と書く。11:30 まで確認なしで自動で進める。
+**English**: RFastAPI keeps the **specification of being usable from Mojo** (Python syntax, Rust core, Mojo support; on Windows the real Mojo in WSL is driven through RMojo's `compat/wsl-bridge`). Output of 2RFastAPI must be usable from Mojo too. Current state: `mojo/` is a reference implementation and its stage B/C servers are experimental. Only what was actually run is called "verified". Continue automatically without asking until 11:30.
+
+## 2026-11-26 変換の安全方針(Laravel) / Conversion safety policy (Laravel)
+**日本語**: 変換で意味が変わる恐れがあるものは訳さず 501 にする。特にミドルウェア(認証・権限)は、利用者が `MIDDLEWARE` に実装を入れるまで該当ルートを動かさない。データベースへの一括代入は、表にある列だけに限る(主キーは入れない)。Blade の `{{ }}` は Jinja2 の自動エスケープで同じく安全に表示する。`{!! !!}` は元と同じくエスケープしない。CSRF 保護は変換されないので、フォームを受けるルートを公開する前に別途対策する。
+**English**: Anything whose meaning a conversion could change is not translated and answers 501. Middleware (auth, permissions) in particular keeps its routes closed until the user puts an implementation in `MIDDLEWARE`. Mass assignment to the database is limited to the table's columns (never the primary key). Blade `{{ }}` stays escaped through Jinja2 autoescaping; `{!! !!}` stays unescaped as in the original. CSRF protection is not converted, so add your own before exposing routes that accept forms.
+
+## 2026-11-26 チェックポイント(Laravel 変換の第3段・着手前) / Checkpoint (Laravel round 3, not started)
+**日本語**: 到達点=Laravel 変換の第2段まで(`beea23a`、試験17件成功、WSL uvicorn+curl で確認、`rfastapi.backend()`=`rust`)。未了(第3段、コード変更はまだ無し)=`$request->validate()`(422・Laravel 形式のエラー)、Eloquent のリレーション(hasMany/hasOne/belongsTo)・更新(`$m->update()`/`save()`)・削除(`delete()`/`destroy()`)、`DB::table()` のクエリビルダー(where/orderBy/limit/get/first/count/insert/update/delete)と `DB::select`、Blade コンポーネント(`<x-名前>`・`@props`・`$slot`)と `$loop`。**再開用メッセージ**: 「`F:\2RFastAPI\PORTING.md` 末尾を読み、`src/torfastapi/laravel.py` の第3段(validate・リレーション・更新/削除・DB::・Blade コンポーネント・$loop)を実装し、`examples/laravel_app` とテストを足して `wsl -d Ubuntu -- bash /mnt/f/2RFastAPI/run-tests.sh` と WSL の uvicorn+curl で実測、`rfastapi.accelerate` を維持、README/CLAUDE/PORTING/POLICY を日英で更新して push。報告は日本語。」
