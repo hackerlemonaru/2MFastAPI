@@ -10,3 +10,14 @@
 ```bash
 pip install "tofastapi @ git+https://github.com/aon-co-jp/2FastAPI.git" .
 2rfastapi scan  ./my-projects                  # Flask / Django / FastAPI を探す(ライブラリも表示) / list projects and libraries
+2rfastapi convert ./proj -o ./proj-rfastapi    # 1つ変換 / convert one
+2rfastapi auto  ./my-projects -o ./out         # 見つかった全部を変換 / convert everything found
+uvicorn run_rfastapi:app --reload              # 変換後 / after conversion
+```
+RFastAPI は GitHub リリースのホイールで配布(PyPI 未公開): https://github.com/aon-co-jp/RFastAPI/releases 。未導入でも変換後のアプリは素の FastAPI として動きます。
+RFastAPI ships as GitHub release wheels (not on PyPI). The converted app also runs as plain FastAPI without it.
+
+## 対応する組み合わせ / Supported combinations (差分試験あり / differentially tested)
+| 元 / Source | 変換 / Conversion |
+|---|---|
+| FastAPI + SQLAlchemy + Pydantic(+ JWT/passlib 等) | コードは無変更、`run_rfastapi.py` を追加。応答が元と一致することを試験 / unchanged code + launcher; responses verified identical |
