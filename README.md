@@ -23,3 +23,10 @@ RFastAPI ships as GitHub release wheels (not on PyPI). The converted app also ru
 | 元 / Source | 変換 / Conversion |
 |---|---|
 | FastAPI + SQLAlchemy + Pydantic(+ JWT/passlib 等) | コードは無変更、`run_rfastapi.py` を追加。応答が元と一致することを試験 / unchanged code + launcher; responses verified identical |
+| Flask + Flask-SQLAlchemy + marshmallow + Flask-JWT-Extended | 2FastAPI の互換層で変換(Flask が発行したトークンを変換後が受理) / via 2FastAPI shims |
+| Django REST framework(`ModelViewSet`・`ModelSerializer`・`ViewSet`・router) | SQLAlchemy + pydantic の CRUD に変換 / converted to SQLAlchemy + pydantic CRUD |
+| Flask(Login・Session・Blueprint ほか)、Django(View・TemplateView・render) | 2FastAPI の全機能 / everything 2FastAPI converts |
+
+## 毎晩の自動バージョンアップ / Nightly auto-update
+**日本語**: GitHub Actions が毎晩 02:47 JST に、最新の 2FastAPI(main)・RFastAPI(最新ホイール)・上流(Python / Flask / Django / FastAPI / Starlette)で全試験を実行します。失敗したら日付つきの issue を1件起こします。通って、かつ 2FastAPI か RFastAPI に新しいリリースが出ていれば、パッチ版を上げてリリースします(`upstream.json` に前回の版を記録、`scripts/nightly_bump.py`)。また `version-control` が本リポジトリのクローンの鮮度を見張り、easy-web.tokyo の紹介ページは `refresh_versions.py`(1時間ごと)で最新版を表示します。
+**English**: GitHub Actions runs the full suite every night (02:47 JST) against the latest 2FastAPI (main), RFastAPI (latest wheel) and upstream (Python / Flask / Django / FastAPI / Starlette), opening one dated issue on failure. When it passes and 2FastAPI or RFastAPI has a new release, it bumps the patch version and publishes a release (`upstream.json`, `scripts/nightly_bump.py`). `version-control` watches the clone's freshness and the easy-web.tokyo page shows the latest versions via `refresh_versions.py` (hourly).
