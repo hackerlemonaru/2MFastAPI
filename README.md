@@ -30,3 +30,17 @@ RFastAPI ships as GitHub release wheels (not on PyPI). The converted app also ru
 ## 毎晩の自動バージョンアップ / Nightly auto-update
 **日本語**: GitHub Actions が毎晩 02:47 JST に、最新の 2FastAPI(main)・RFastAPI(最新ホイール)・上流(Python / Flask / Django / FastAPI / Starlette)で全試験を実行します。失敗したら日付つきの issue を1件起こします。通って、かつ 2FastAPI か RFastAPI に新しいリリースが出ていれば、パッチ版を上げてリリースします(`upstream.json` に前回の版を記録、`scripts/nightly_bump.py`)。また `version-control` が本リポジトリのクローンの鮮度を見張り、easy-web.tokyo の紹介ページは `refresh_versions.py`(1時間ごと)で最新版を表示します。
 **English**: GitHub Actions runs the full suite every night (02:47 JST) against the latest 2FastAPI (main), RFastAPI (latest wheel) and upstream (Python / Flask / Django / FastAPI / Starlette), opening one dated issue on failure. When it passes and 2FastAPI or RFastAPI has a new release, it bumps the patch version and publishes a release (`upstream.json`, `scripts/nightly_bump.py`). `version-control` watches the clone's freshness and the easy-web.tokyo page shows the latest versions via `refresh_versions.py` (hourly).
+
+## 開発 / Development
+WSL: `bash run-tests.sh`(`2FastAPI` を隣に置く / keep 2FastAPI checked out next to this repo)。Windows ネイティブでは libcst が無いためテストは WSL / Linux CI。
+
+## 2026-11-25 同時開発の方針 / Policy: develop together
+
+**日本語**: 方針(2026-11-25、ユーザー指示): 未了は確認なしで完成まで自動で進める。需要が少ない・1からの大規模な開発が必要でも、別の方式で済ませず真摯に作り直す。特に COBOL_to・Java_to・RFastAPI・2RFastAPI(他の言語・フレームワークから RFastAPI 互換へ変換。Node.js・TypeScript は例外的に選択可で、選ばない選択も可)・RMojo・RPoRea・2RPoRea(他の言語から RPoRea=RPoem+Reaxt へ変換。Reaxt は React・Next.js・Nuxt.js・Nest.js 相当)・Reaxt を同時に開発する。2RPoRea は 2026-11-25 に新設(検出 scan のみ、変換は未着手)。
+
+**English**: Policy (2026-11-25, user instruction): carry unfinished work through to completion without asking. Even when demand is low or a large from-scratch rewrite is needed, do the real work instead of substituting another approach. Developed together: COBOL_to, Java_to, RFastAPI, 2RFastAPI (converts other languages and frameworks to RFastAPI-compatible code; Node.js and TypeScript are an optional exception and choosing neither is allowed), RMojo, RPoRea, 2RPoRea (converts other languages to RPoRea = RPoem + Reaxt; Reaxt is the Rust equivalent of React, Next.js, Nuxt.js and Nest.js) and Reaxt. 2RPoRea was created on 2026-11-25 (detection `scan` only; conversion not started).
+
+<!-- directive-20261125-1130 -->
+## 2026-11-25 指示(11:30 まで確認不要) / Directive (no confirmation until 11:30)
+**日本語**: 2026-11-25 11:30 まで、未了は確認なしで完成まで自動で進める。需要が少ない・必要性が低いと判断される、あるいは1から大規模に作り直す必要があっても、別の方式で済ませず、正面から作り直す。同時に開発する対象: COBOL_to・Java_to・RFastAPI・2RFastAPI(他の言語・フレームワークから RFastAPI 互換へ。Node.js・TypeScript は例外的に選べ、選ばない選択も可能)・RMojo・RPoRea(RPoem と Reaxt の統合)・2RPoRea(他の言語・フレームワークから RPoRea へ)・Reaxt(React+Next.js+Nuxt.js+Nest.js の統合)。1つ変えたら他を確認し、README・CLAUDE・PORTING・POLICY を日英で同じ日に更新する。
+**English**: Until 2026-11-25 11:30, carry unfinished work through to completion automatically without asking. Even if demand looks low or a large from-scratch rewrite is needed, do not substitute another approach; do the real work. Developed together: COBOL_to, Java_to, RFastAPI, 2RFastAPI (converts other languages and frameworks to RFastAPI-compatible code; Node.js and TypeScript are an optional exception and choosing neither is allowed), RMojo, RPoRea (RPoem and Reaxt integrated), 2RPoRea (converts other languages and frameworks to RPoRea) and Reaxt (React + Next.js + Nuxt.js + Nest.js integrated). When one changes, check the others and update README, CLAUDE, PORTING and POLICY in Japanese and English the same day.
