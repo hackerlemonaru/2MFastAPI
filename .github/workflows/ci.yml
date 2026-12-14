@@ -46,3 +46,13 @@ jobs:
   nightly-release:
     # 毎晩、2FastAPI か RFastAPI に新しい版が出ていて試験が通れば、パッチ版を上げてリリースする(versions.json に記録)
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    needs: [test]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          python scripts/nightly_bump.py
+          if git diff --quiet; then echo "no new upstream"; exit 0; fi
