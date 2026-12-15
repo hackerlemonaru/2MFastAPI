@@ -61,3 +61,4 @@ jobs:
           git commit -am "release v$v: 上流の新版(2FastAPI/RFastAPI)に追従(自動)"
           git push
           python -m pip install build && python -m build
+          gh release create "v$v" dist/* --title "v$v" --notes "毎晩の自動追従。上流: $(cat upstream.json)"
