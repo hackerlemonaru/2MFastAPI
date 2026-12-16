@@ -7,3 +7,10 @@ name: docs-latest
 on:
   push:
     branches: [main, master]
+  release:
+    types: [published]
+  schedule:
+    - cron: '7 1,3,13 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
