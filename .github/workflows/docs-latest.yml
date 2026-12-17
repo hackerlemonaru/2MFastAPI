@@ -75,3 +75,8 @@ jobs:
                   if h and cur:
                       t = h.group(1)
                       for code, _, keys in LANGS:
+                          if any(k in t for k in keys): best[code] = max(best.get(code, ""), cur)
+              m = re.match(r".*?-(\w+)\.md$", name)
+              if m and m.group(1) in SUFFIX:
+                  best.setdefault(SUFFIX[m.group(1)], "(file)")
+              if best or ja: rows.append((name, ja, best))
