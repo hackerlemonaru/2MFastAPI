@@ -30,3 +30,16 @@
 **English**: Until 2026-11-25 11:30, carry unfinished work through to completion automatically without asking. Even if demand looks low or a large from-scratch rewrite is needed, do not substitute another approach; do the real work. Developed together: COBOL_to, Java_to, RFastAPI, 2RFastAPI (converts other languages and frameworks to RFastAPI-compatible code; Node.js and TypeScript are an optional exception and choosing neither is allowed), RMojo, RPoRea (RPoem and Reaxt integrated), 2RPoRea (converts other languages and frameworks to RPoRea) and Reaxt (React + Next.js + Nuxt.js + Nest.js integrated). When one changes, check the others and update README, CLAUDE, PORTING and POLICY in Japanese and English the same day.
 
 <!-- directive-20261125-mojo -->
+## 2026-11-25 追記: RFastAPI は Mojo から使えること / Addendum: RFastAPI must be usable from Mojo
+**日本語**: RFastAPI は **Mojo から使用できる仕様**を保つ(Python 構文・Rust 実装・Mojo 対応、Windows では RMojo の `compat/wsl-bridge` 経由で WSL 上の Mojo を使う)。2RFastAPI の変換結果も Mojo から使えること。現状: `mojo/` は参照実装で、段階B・Cのサーバーは実験的。Mojo からの呼び出しの実機確認は、確認済みの範囲だけを「確認済み」と書く。11:30 まで確認なしで自動で進める。
+**English**: RFastAPI keeps the **specification of being usable from Mojo** (Python syntax, Rust core, Mojo support; on Windows the real Mojo in WSL is driven through RMojo's `compat/wsl-bridge`). Output of 2RFastAPI must be usable from Mojo too. Current state: `mojo/` is a reference implementation and its stage B/C servers are experimental. Only what was actually run is called "verified". Continue automatically without asking until 11:30.
+
+## 2026-11-25 Laravel ルート変換 / Laravel route conversion
+**日本語**: `src/torfastapi/laravel.py` と `laravel` サブコマンドを追加。試験4件成功、サンプルを uvicorn(素の FastAPI)で起動し curl で確認済み。未了: コントローラー(`[Controller::class, 'm']`)、`Route::group`/`prefix`、`"$var"` 展開、RFastAPI の accelerate 適用での起動確認。
+**English**: Added `src/torfastapi/laravel.py` and the `laravel` subcommand. 4 tests pass; the sample ran under uvicorn (plain FastAPI) and was checked with curl. Open: controllers, `Route::group`/`prefix`, `"$var"` interpolation, a run with RFastAPI accelerate applied.
+
+## 2026-11-26 Laravel 変換の拡張 / Laravel conversion extended
+**日本語**: `laravel.py` を、ルートを一覧にしてから出力する形に作り直し、コントローラー(配列形式と `@` 形式)・`Route::prefix()->group()`(入れ子)・`"$var"`/`"{$var}"` 展開・出力末尾の `rfastapi.accelerate(app)` を追加。試験12件成功、WSL uvicorn+curl で確認、`rfastapi.backend()`=`rust`。未了: `Route::middleware`/`name`/`controller()->group`、`Route::resource`、`Request` を使う本体、Eloquent・Blade、リクエストごとの Rust 経路と速度の計測。
+**English**: `laravel.py` now collects routes first and then emits them; added controllers (array and `@` forms), nested `Route::prefix()->group()`, `"$var"`/`"{$var}"` interpolation and a trailing `rfastapi.accelerate(app)`. 12 tests pass; checked with uvicorn + curl in WSL; `rfastapi.backend()` = `rust`. Open: `Route::middleware`/`name`/`controller()->group`, `Route::resource`, bodies using `Request`, Eloquent and Blade, measuring the per-request Rust path and speed.
+
+## 2026-11-26 Laravel 変換の第2段 / Laravel conversion, round 2
