@@ -108,3 +108,8 @@
 
 ## 2026-11-27 追記(14): old() と $request->flash() / Update (14)
 **日本語**: `$request->flash()`(送られた入力をセッションに入れる)と `old('name')`・`old('name', 既定)`(直前のリクエストで flash した入力を読む)に対応。フラッシュは `flash` と同じく**次の1リクエストだけ**読める。例 `/api/form/flash`・`/api/form/old` と試験を足し、テスト32件が成功(変換できたルート57本)。これでセッション関連の未対応は無くなった。**限界**: `back()->withInput()`(リダイレクト)、`flashOnly`・`flashExcept` の絞り込みは入力全部を保存する(絞り込みなし)。
+**English**: `$request->flash()` (store the submitted input in the session) and `old('name')` / `old('name', default)` (read the input flashed on the previous request) are now converted. As with `flash`, the data is readable for **the next request only**. Added `/api/form/flash`, `/api/form/old` and a test; 32 tests pass (57 routes converted). No session-related feature is left unsupported. **Limits**: `back()->withInput()` (redirects) is not covered, and `flashOnly` / `flashExcept` store the whole input (no filtering).
+
+
+## 2026-11-27 追記(15): 連想配列の sync と back()->withInput() / Update (15)
+**日本語**: `$user->roles()->sync([1 => ['granted_by' => 'x'], 2 => [...]])` のように、id をキー・中間表の列を値にした連想配列の `sync` に対応(消す・足す・既存行の列を更新)。`back()` と `back()->withInput()`(`redirect()->back()` も)は、Referer(無ければ `/`)への 302 を返し、`withInput` では送られた入力を flash する(次のリクエストの `old()` で読める)。例 `/api/users/{user}/roles-sync-granted`・`/api/form/back` と試験を足し、テスト33件が成功(変換できたルート59本)。**限界**: `back()->with(...)`・`withErrors` は未対応。
