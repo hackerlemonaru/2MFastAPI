@@ -154,3 +154,12 @@
 
 **English**
 - Symptom: with the latest packages every request to a FastAPI app returned 500 (`TypeError: get_logger() takes 1 positional argument ...`).
+- Verified (WSL): fastapi 0.165.1 fails with opentelemetry-api 1.46.0 and returns 200 with 1.45.0.
+- Fix: added `opentelemetry-api!=1.46.0` to generated `requirements.txt` files and CI `pip install` lines. Only that release is excluded, so later fixed releases are picked up.
+- Apps generated earlier need that line added by hand.
+
+## 2026-12-10 Django → FastAPI / RFastAPI の直接変換(`2rfastapi django`) / Direct Django conversion
+
+**日本語**
+- 使い方: `2rfastapi django <manage.py のあるフォルダー> -o <出力先>`。出力は `main.py`(最後に `rfastapi.accelerate(app)`)・`_django_compat.py`(実行時部品)・アプリごとのモジュール(`notes_views.py`・`notes_models.py` など)・`templates/`・`requirements.txt`・`MIGRATION.md`。起動は出力先で `uvicorn main:app`。
+- 2FastAPI(`tofastapi`)を使う従来の `convert`/`auto` とは別に、このリポジトリの中だけで動く変換器(`src/torfastapi/django.py`、Python の `ast` で読み、元のコードは実行しない)。Laravel 変換と同じ流儀で、訳せない所は推測せず 501+元コードのコメント+`MIGRATION.md` の「未変換」に出す。
