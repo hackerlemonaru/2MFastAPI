@@ -22,3 +22,9 @@ jobs:
       # RFastAPI は GitHub リリースのホイール(体系に合う最新)。取れない環境では素の FastAPI として試験する
       - env: { GH_TOKEN: "${{ github.token }}" }
         run: |
+          v=$(python -c "import sys;print('cp%d%d' % sys.version_info[:2])")
+          gh release download -R aon-co-jp/RFastAPI --pattern "rfastapi-*-$v-$v-manylinux_2_28_x86_64.whl" --dir /tmp/mf || true
+          if ls /tmp/mf/*.whl >/dev/null 2>&1; then
+            python -m pip install /tmp/mf/*.whl
+          else
+            # 公開ホイールが無いときはソースから作る(姉妹リポジトリが隣に必要)
