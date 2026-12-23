@@ -17,3 +17,8 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: "${{ matrix.python }}" }
+      # 2FastAPI は PyPI 未公開のため GitHub の最新(main)を使う。依存は常に最新で解決する
+      - run: python -m pip install -U pip && python -m pip install "tofastapi @ git+https://github.com/aon-co-jp/2FastAPI.git" -e ".[test]"
+      # RFastAPI は GitHub リリースのホイール(体系に合う最新)。取れない環境では素の FastAPI として試験する
+      - env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
