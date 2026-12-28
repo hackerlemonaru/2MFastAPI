@@ -139,3 +139,18 @@
 
 **English**
 - Newly converted:
+  - unnamed `re_path` groups (passed positionally to the view, as Django does; mixing them with named groups is reported, because Django ignores the unnamed ones)
+  - template `{% url 'name' a k=v %}` (rewritten to `django_url(...)`, which calls the generated `reverse()`; the `as var` form is not converted)
+  - `{% csrf_token %}` (renders nothing; `MIGRATION.md` records that the CSRF check is not converted)
+  - `select_related` / `prefetch_related` (same results; relations are read on access, so more queries)
+  - lookups across relations such as `tag__name=...` and `a__b__c__icontains=...` (ForeignKey becomes `IN (SELECT id ...)`)
+- Still not converted (reported, 501): date lookups such as `__year`, `__regex`, `__range`; `request.user`, sessions, auth decorators; ManyToMany; MIDDLEWARE.
+- **Measured** (WSL Ubuntu-24.04, `rfastapi.backend()` = `rust`): the sample has 19 routes, 17 converted, 2 (`request.user`, `created__year`) answer 501. Every path behaved as expected under uvicorn + curl (`{% url %}` gave `/api/notes/1/` and `/api/archive/2026/`, the `tag__name` lookup, the form with `{% csrf_token %}` 200, unnamed `re_path` `/api/raw/5/` 200 and `/api/raw/x/` 404, plus the same 200/201/204/302/400/404/405/501 as before). 40 pytest tests pass.
+
+## 2026-12-10 追記(2): Django 変換の第3段 / Update (2): Django conversion round 3
+
+**日本語**
+- 新しく変換できるもの:
+  - 日付の検索語 `__year`・`__month`・`__day`・`__date`(`__year__gte` のような重ねがけも可)と `__range`
+  - `request.user`: 既定では全員が未ログイン(`AnonymousUser`。`is_authenticated` は False)。ログインを扱うには `_django_compat.USER_LOADER = lambda request: ユーザーまたは None` を入れる。安全側の既定なので、ログイン済みとして扱われることはない。テンプレートの `{{ user }}` も同じ。
+  - `request.session`: Starlette の署名つき Cookie(名前 `sessionid`、約 4KB まで)で、Django の辞書風の API(`get`・`[]`・`pop`・`setdefault`・`flush` など)。署名の鍵は環境変数 `DJANGO_SECRET_KEY`(無いと起動ごとのランダム鍵で、再起動でセッションが切れる)。鍵はコードや文書に書かない。Django のデータベースセッションは読まない。
