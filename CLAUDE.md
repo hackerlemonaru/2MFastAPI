@@ -247,3 +247,13 @@
 
 ## 2026-12-11 追記(13): FieldFile(obj.file.url) / Update (13): FieldFile (obj.file.url)
 
+**日本語**: モデルの `FileField` の値を Django の `FieldFile` 相当にした(保存名を持つ文字列の子クラス)。`obj.file.name`・`.url`・`.path`・`.size`・`.open()`・`.delete()` が使え、ファイルが無いときは偽になる(`if obj.file:`)。ファイルが無いのに `.url` などを使うと Django と同じ文言の ValueError「The 'file' attribute has no file associated with it.」。前回の限界(`default_storage.url(obj.file)` への書き換えが必要)は解消した。**限界**: `obj.file.save(name, content)` と `ImageField` は未対応。`JsonResponse` に `obj.file` をそのまま渡すと、Django は TypeError(500)になるが、変換後は保存名の文字列として出る。
+- 調査と採否: [FieldFile の実装(5.0)](https://docs.djangoproject.com/en/5.0/_modules/django/db/models/fields/files/)で `_require_file()` が名前の無いときに ValueError を出すこと、`bool()` が名前の有無で決まることを確認して採用。[チケット #13327](https://code.djangoproject.com/ticket/13327)(空のときに `.url` が例外になるのは不便なので空を返すべきという提案)は、**採用しない**: 現行 Django は例外のままで、変換後に挙動を変えると元のアプリの試験と食い違うため。コードは写していない。
+- **実測**(WSL、`rust`): 添付の作成 201(`url`・`size` は `obj.file` から)、読み出し 200(`open()` で先頭 5 バイト `hello`)、`obj.file.delete()` 後は `file: null` で保存先のファイルも消えた、再読み込みでも空のまま、無い ID は 404。サーバーログに Traceback なし。見本のルートは 42 本で 41 本を変換。pytest 51 件成功。
+
+**English**: A model `FileField` value is now like Django's `FieldFile` (a str subclass holding the stored name): `obj.file.name`, `.url`, `.path`, `.size`, `.open()` and `.delete()` work, and it is false when empty (`if obj.file:`). Using `.url` and friends without a file raises ValueError with Django's message "The 'file' attribute has no file associated with it.". The previous limit (rewriting to `default_storage.url(obj.file)`) is gone. **Limits**: `obj.file.save(name, content)` and `ImageField` are not supported. Passing `obj.file` directly to `JsonResponse` fails in Django (TypeError, 500) but gives the stored name in the converted app.
+- Research and decisions: the [FieldFile source (5.0)](https://docs.djangoproject.com/en/5.0/_modules/django/db/models/fields/files/) confirmed `_require_file()` raises ValueError without a name and `bool()` follows the name (adopted). [Ticket #13327](https://code.djangoproject.com/ticket/13327) (proposal to return nothing instead of raising for an empty `.url`) is **not adopted**: current Django still raises, and changing it would diverge from the original app's tests. No code copied.
+- **Measured** (WSL, `rust`): create 201 (`url` and `size` from `obj.file`), read 200 (`open()` gives the first 5 bytes `hello`), after `obj.file.delete()` `file: null` and the file is gone from disk, still empty on reload, unknown id 404. No Traceback in the server log. The sample has 42 routes, 41 converted. 51 pytest tests pass.
+
+## 2026-12-11 追記(14): ModelForm の ManyToMany 欄 / Update (14): ManyToMany fields in ModelForm
+
