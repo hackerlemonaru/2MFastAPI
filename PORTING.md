@@ -83,3 +83,17 @@
 **English**: `$request->session()->invalidate()` and `flush()` (clear the whole session), `regenerate()`, `regenerateToken()` and `migrate()` (no-ops, because the signed cookie holds the data), and `increment('k')` / `decrement('k', n)` (return the new value) are now converted. 27 tests pass (46 routes converted). **Limits**: `session()->token()` and `old()` are not supported (left as TODO).
 
 ## 2026-11-27 追記(8): session()->token() / Update (8)
+**日本語**: `$request->session()->token()` に対応(セッションごとに固定のランダム値、`all()` には出さない)。テスト28件が成功(変換できたルート47本)。残る未対応は `old()` のみ。
+**English**: `$request->session()->token()` is now converted (a random value stable per session, not shown in `all()`). 28 tests pass (47 routes converted). Only `old()` remains unsupported.
+
+## 2026-11-27 追記(9): 入れ子の with('a.b') / Update (9): nested eager loading
+**日本語**: `User::with('orders.user')` のようにドット区切りで関係を辿る入れ子の `with` に対応(関係の途中が見つからない場合は従来どおり TODO)。例 `/api/users-orders-owner` と試験を足し、テスト28件が成功(変換できたルート48本)。**限界**: 配列で複数の入れ子を同時に渡す書き方は個別の文字列として拾うが、`withPivot`・`attach`・`sync`・`old()` は未対応。
+**English**: Nested `with` using dotted paths such as `User::with('orders.user')` is now converted (a missing relation along the path still stays TODO). Added `/api/users-orders-owner` and a test; 28 tests pass (48 routes converted). **Limits**: `withPivot`, `attach`, `sync` and `old()` are still unsupported.
+
+## 2026-11-27 追記(10): 多対多の attach・detach・sync / Update (10)
+**日本語**: `$user->roles()->attach($id)`・`detach($id)`(引数なしは全解除)・`sync([ids])` に対応。中間表への追加は重複を作らず、`sync` は含まれない行を消します。パスパラメーターは文字列で届くため、数字だけの文字列は整数に直して比べます。例のルート3本と試験を足し、テスト29件が成功(変換できたルート51本)。**限界**: 中間表の追加列を渡す `attach($id, ['k' => v])`・`sync` の連想配列・`withPivot`・`wherePivot` は未対応(TODO)。
+**English**: `$user->roles()->attach($id)`, `detach($id)` (no argument removes all) and `sync([ids])` are now converted. Inserting into the pivot never creates duplicates, and `sync` removes rows not in the list. Path parameters arrive as strings, so digit-only strings are converted to integers before comparing. Added three example routes and a test; 29 tests pass (51 routes converted). **Limits**: `attach($id, ['k' => v])` with extra pivot columns, associative `sync`, `withPivot` and `wherePivot` are unsupported (left as TODO).
+
+## 2026-11-27 追記(11): attach の中間表の追加列 / Update (11): extra pivot columns on attach
+**日本語**: `$user->roles()->attach($id, ['granted_by' => 'admin'])` のように、中間表の追加列つきの `attach` に対応(表に無い列は無視)。例の中間表 `role_user` に `granted_by`(null 可)を足し、`/api/users/{user}/roles/{role}/grant` と `/api/pivot` と試験を追加。テスト30件が成功(変換できたルート53本)。**限界**: 追加列を読み出す `withPivot`・`wherePivot`、連想配列の `sync` は未対応(TODO)。
+**English**: `attach` with extra pivot columns, such as `$user->roles()->attach($id, ['granted_by' => 'admin'])`, is now converted (columns missing from the table are ignored). Added a nullable `granted_by` column to the example `role_user` table, plus `/api/users/{user}/roles/{role}/grant`, `/api/pivot` and a test. 30 tests pass (53 routes converted). **Limits**: reading the extra columns (`withPivot`, `wherePivot`) and associative `sync` are still unsupported (left as TODO).
