@@ -97,3 +97,17 @@
 ## 2026-11-27 追記(11): attach の中間表の追加列 / Update (11): extra pivot columns on attach
 **日本語**: `$user->roles()->attach($id, ['granted_by' => 'admin'])` のように、中間表の追加列つきの `attach` に対応(表に無い列は無視)。例の中間表 `role_user` に `granted_by`(null 可)を足し、`/api/users/{user}/roles/{role}/grant` と `/api/pivot` と試験を追加。テスト30件が成功(変換できたルート53本)。**限界**: 追加列を読み出す `withPivot`・`wherePivot`、連想配列の `sync` は未対応(TODO)。
 **English**: `attach` with extra pivot columns, such as `$user->roles()->attach($id, ['granted_by' => 'admin'])`, is now converted (columns missing from the table are ignored). Added a nullable `granted_by` column to the example `role_user` table, plus `/api/users/{user}/roles/{role}/grant`, `/api/pivot` and a test. 30 tests pass (53 routes converted). **Limits**: reading the extra columns (`withPivot`, `wherePivot`) and associative `sync` are still unsupported (left as TODO).
+
+## 2026-11-27 追記(12): withPivot で中間表の列を読む / Update (12): reading pivot columns
+**日本語**: `$user->roles()->withPivot('granted_by')->get()` に対応。関連する行ごとに `pivot` オブジェクト(`{"granted_by": ...}`)を付けて返す(Laravel の `$role->pivot->granted_by` に相当)。例 `/api/users/{user}/roles-granted` と試験を足し、テスト31件が成功(変換できたルート54本)。**限界**: `->get()` で終わる書き方のみ、`wherePivot`・連想配列の `sync` は未対応(TODO)。
+**English**: `$user->roles()->withPivot('granted_by')->get()` is now converted. Each related row is returned with a `pivot` object (`{"granted_by": ...}`), the equivalent of Laravel's `$role->pivot->granted_by`. Added `/api/users/{user}/roles-granted` and a test; 31 tests pass (54 routes converted). **Limits**: only the form ending in `->get()`; `wherePivot` and associative `sync` are unsupported (left as TODO).
+
+## 2026-11-27 追記(13): wherePivot / Update (13)
+**日本語**: `$user->roles()->withPivot('granted_by')->wherePivot('granted_by', 'admin')->get()` のように、`withPivot` の後ろに `wherePivot(列, 値)` を何個でも続けられる(中間表の列で絞り込み)。例 `/api/users/{user}/roles-by-grant` と試験を足し、テスト31件が成功(変換できたルート55本)。**限界**: `withPivot` を伴わない `wherePivot` 単独、連想配列の `sync` は未対応(TODO)。
+**English**: `wherePivot(column, value)` can now follow `withPivot`, any number of times, to filter on pivot columns, e.g. `$user->roles()->withPivot('granted_by')->wherePivot('granted_by', 'admin')->get()`. Added `/api/users/{user}/roles-by-grant` and test coverage; 31 tests pass (55 routes converted). **Limits**: `wherePivot` without `withPivot` and associative `sync` are unsupported (left as TODO).
+
+## 2026-11-27 追記(14): old() と $request->flash() / Update (14)
+**日本語**: `$request->flash()`(送られた入力をセッションに入れる)と `old('name')`・`old('name', 既定)`(直前のリクエストで flash した入力を読む)に対応。フラッシュは `flash` と同じく**次の1リクエストだけ**読める。例 `/api/form/flash`・`/api/form/old` と試験を足し、テスト32件が成功(変換できたルート57本)。これでセッション関連の未対応は無くなった。**限界**: `back()->withInput()`(リダイレクト)、`flashOnly`・`flashExcept` の絞り込みは入力全部を保存する(絞り込みなし)。
+**English**: `$request->flash()` (store the submitted input in the session) and `old('name')` / `old('name', default)` (read the input flashed on the previous request) are now converted. As with `flash`, the data is readable for **the next request only**. Added `/api/form/flash`, `/api/form/old` and a test; 32 tests pass (57 routes converted). No session-related feature is left unsupported. **Limits**: `back()->withInput()` (redirects) is not covered, and `flashOnly` / `flashExcept` store the whole input (no filtering).
+
+
