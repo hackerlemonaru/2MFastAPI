@@ -111,3 +111,9 @@
 **English**: `$request->flash()` (store the submitted input in the session) and `old('name')` / `old('name', default)` (read the input flashed on the previous request) are now converted. As with `flash`, the data is readable for **the next request only**. Added `/api/form/flash`, `/api/form/old` and a test; 32 tests pass (57 routes converted). No session-related feature is left unsupported. **Limits**: `back()->withInput()` (redirects) is not covered, and `flashOnly` / `flashExcept` store the whole input (no filtering).
 
 
+## 2026-11-27 追記(15): 連想配列の sync と back()->withInput() / Update (15)
+**日本語**: `$user->roles()->sync([1 => ['granted_by' => 'x'], 2 => [...]])` のように、id をキー・中間表の列を値にした連想配列の `sync` に対応(消す・足す・既存行の列を更新)。`back()` と `back()->withInput()`(`redirect()->back()` も)は、Referer(無ければ `/`)への 302 を返し、`withInput` では送られた入力を flash する(次のリクエストの `old()` で読める)。例 `/api/users/{user}/roles-sync-granted`・`/api/form/back` と試験を足し、テスト33件が成功(変換できたルート59本)。**限界**: `back()->with(...)`・`withErrors` は未対応。
+**English**: Associative `sync`, with ids as keys and pivot columns as values (`sync([1 => ['granted_by' => 'x']])`), is converted: it removes, adds and updates the columns of existing rows. `back()` and `back()->withInput()` (also `redirect()->back()`) return a 302 to the Referer (or `/`), and `withInput` flashes the submitted input (readable by `old()` on the next request). Added `/api/users/{user}/roles-sync-granted`, `/api/form/back` and tests; 33 tests pass (59 routes converted). **Limits**: `back()->with(...)` and `withErrors` are unsupported.
+
+## Versionless API の方針 / Versionless API policy (2026-11-25)
+**日本語**: このリポジトリのAPIは **Versionless**(URL・パッケージ名に `v1` 等を付けず、互換性を壊さず足すだけで進化させる)。欄は足すだけ・足す欄は省略可能・知らない欄は無視・名前変更は新名を足して旧を非推奨に(期限は既定で6か月以上、使用0を確認してから削除)・enumは未知の値を許容・安全上の緊急修正は例外。既存の `.v1` は呼び出し側を壊さないよう当面残し、版なしの別名を追加して段階的に畳む。詳細・出典は [`runo/API-POLICY.md`](https://github.com/aon-co-jp/runo/blob/main/API-POLICY.md) 末尾。適用はこれから順に行う。
