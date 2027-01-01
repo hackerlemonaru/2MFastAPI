@@ -141,3 +141,16 @@
 **English**: `$request->validate()` (422 with `message`/`errors`), Eloquent hasMany/belongsTo/belongsToMany and `update`/`delete`/`destroy` were already implemented and committed; re-measured now. In WSL (Ubuntu-24.04) 33 pytest tests pass; converting `examples/laravel_app` and running uvicorn+curl gave POST 201, PUT invalid 422 (with errors), PATCH 200, hasMany `/api/users/1/orders` 200, belongsTo `/api/orders/1/owner` 200, DELETE 200 then GET 404. Not yet: some Blade parts and real middleware bodies (501 by default).
 
 ## 2026-12-04 CI: RFastAPI をソースから作る / CI builds RFastAPI from source
+**日本語**: CI は RFastAPI の公開ホイール(`rfastapi-*`)を取る形だったが、最新の公開版 v0.2.6 のファイル名は旧名 `mfastapi-*` のため入らず、試験が失敗していた。ホイールが無いときは RFastAPI・open-cpu・RMojo を取得してソースから作るようにした。RFastAPI の新しい版の公開はしていない。
+**English**: CI downloads RFastAPI's published wheel (`rfastapi-*`), but the latest release v0.2.6 still uses the old file name `mfastapi-*`, so nothing was installed and tests failed. Without a wheel, CI now clones RFastAPI, open-cpu and RMojo and builds from source. No new RFastAPI release was published.
+
+## 2026-12-05 opentelemetry-api 1.46.0 を除外 / Exclude opentelemetry-api 1.46.0
+
+**日本語**
+- 症状: 最新を入れると FastAPI のアプリが全リクエストで 500(`TypeError: get_logger() takes 1 positional argument ...`)。
+- 確認(WSL): fastapi 0.165.1 は opentelemetry-api 1.46.0 で失敗し、1.45.0 では 200。
+- 対応: 生成する `requirements.txt` と CI の `pip install` に `opentelemetry-api!=1.46.0` を足した。この版だけを除くので、直った後の版はそのまま入る。
+- すでに生成したアプリは、この1行を自分で足してください。
+
+**English**
+- Symptom: with the latest packages every request to a FastAPI app returned 500 (`TypeError: get_logger() takes 1 positional argument ...`).
