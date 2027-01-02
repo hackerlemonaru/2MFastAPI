@@ -183,3 +183,9 @@
   - `{% csrf_token %}`(何も出力しない。CSRF 検査は変換しないことを `MIGRATION.md` に記録)
   - `select_related`・`prefetch_related`(結果は同じで、関連はアクセス時に読む。問い合わせ回数は増える)
   - 関連をまたぐ検索語 `tag__name=...`・`a__b__c__icontains=...`(ForeignKey を `IN (SELECT id ...)` に変換)
+- 引き続き未変換(501 で報告): `__year` などの日付・`__regex`・`__range` の検索語、`request.user`・session・認証デコレーター、ManyToMany、MIDDLEWARE。
+- **実測**(WSL Ubuntu-24.04、`rfastapi.backend()`=`rust`): 見本のルートは 19 本で、17 本を変換、2 本(`request.user`・`created__year`)は 501。uvicorn+curl で全経路が期待どおり(`{% url %}` の出力 `/api/notes/1/`・`/api/archive/2026/`、`tag__name` の検索、`{% csrf_token %}` のフォーム 200、名前なし `re_path` の `/api/raw/5/` は 200・`/api/raw/x/` は 404、ほか前回と同じ 200/201/204/302/400/404/405/501)。pytest 40 件成功。
+
+**English**
+- Newly converted:
+  - unnamed `re_path` groups (passed positionally to the view, as Django does; mixing them with named groups is reported, because Django ignores the unnamed ones)
